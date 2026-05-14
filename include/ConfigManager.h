@@ -143,6 +143,15 @@ public:
     static int mavlink_state_rate_hz;        // HIL_STATE_QUATERNION rate
     static int mavlink_rc_rate_hz;           // HIL_RC_INPUTS rate
 
+    // Fault injection (sensor path)
+    static bool fault_injection_enabled;
+    static float fault_injection_accel_bias_mps2;
+    static float fault_injection_gyro_bias_rps;
+
+    // Flight data export
+    static bool flight_data_export_enabled;
+    static std::string flight_data_export_path;
+
 private:
     static std::vector<int> parseMotorIndices(const std::string& indicesStr);
 

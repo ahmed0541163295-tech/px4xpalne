@@ -237,6 +237,16 @@ void ConfigManager::loadConfiguration() {
     mavlink_state_rate_hz = (int)ini.GetLongValue("", "mavlink_state_rate_hz", 50);
     mavlink_rc_rate_hz = (int)ini.GetLongValue("", "mavlink_rc_rate_hz", 50);
 
+
+    // Load fault injection and export configuration
+    fault_injection_enabled = ini.GetBoolValue("", "fault_injection_enabled", false);
+    fault_injection_accel_bias_mps2 = static_cast<float>(ini.GetDoubleValue("", "fault_injection_accel_bias_mps2", 0.0));
+    fault_injection_gyro_bias_rps = static_cast<float>(ini.GetDoubleValue("", "fault_injection_gyro_bias_rps", 0.0));
+
+    flight_data_export_enabled = ini.GetBoolValue("", "flight_data_export_enabled", false);
+    const char* exportPath = ini.GetValue("", "flight_data_export_path", "px4xplane_flight_data.csv");
+    flight_data_export_path = exportPath ? exportPath : "px4xplane_flight_data.csv";
+
     // Validate rates (minimum 1 Hz, maximum 500 Hz)
     if (mavlink_sensor_rate_hz < 1 || mavlink_sensor_rate_hz > 500) {
         XPLMDebugString("px4xplane: [WARNING] Invalid sensor rate, using default 200 Hz\n");

@@ -163,6 +163,41 @@
       "group": "mavlink_rates",
       "reload_policy": "reconnect_before_flight",
       "description": "Target HIL_RC_INPUTS rate."
+    },
+    "fault_injection_enabled": {
+      "type": "bool",
+      "default": false,
+      "group": "diagnostics",
+      "reload_policy": "live_reload",
+      "description": "Enable sensor fault injection bias for HIL testing."
+    },
+    "fault_injection_accel_bias_mps2": {
+      "type": "float",
+      "default": 0.0,
+      "group": "diagnostics",
+      "reload_policy": "live_reload",
+      "description": "Bias added to x/y/z accelerometer outputs (m/s^2)."
+    },
+    "fault_injection_gyro_bias_rps": {
+      "type": "float",
+      "default": 0.0,
+      "group": "diagnostics",
+      "reload_policy": "live_reload",
+      "description": "Bias added to x/y/z gyro outputs (rad/s)."
+    },
+    "flight_data_export_enabled": {
+      "type": "bool",
+      "default": false,
+      "group": "diagnostics",
+      "reload_policy": "live_reload",
+      "description": "Enable CSV export for HIL sensor/GPS data."
+    },
+    "flight_data_export_path": {
+      "type": "string",
+      "default": "px4xplane_flight_data.csv",
+      "group": "diagnostics",
+      "reload_policy": "live_reload",
+      "description": "CSV path for flight data export."
     }
   },
   "airframe_fields": {

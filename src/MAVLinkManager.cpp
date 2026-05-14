@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstdint>
 #include <limits>
+#include <fstream>
 
 
 
@@ -515,6 +516,15 @@ void MAVLinkManager::sendHILSensor(uint8_t sensor_id = 0) {
 
 	hil_sensor.temperature = dataRefFloat("sim/cockpit2/temperature/outside_air_temp_degc");
 
+	if (ConfigManager::fault_injection_enabled) {
+		hil_sensor.xacc += ConfigManager::fault_injection_accel_bias_mps2;
+		hil_sensor.yacc += ConfigManager::fault_injection_accel_bias_mps2;
+		hil_sensor.zacc += ConfigManager::fault_injection_accel_bias_mps2;
+		hil_sensor.xgyro += ConfigManager::fault_injection_gyro_bias_rps;
+		hil_sensor.ygyro += ConfigManager::fault_injection_gyro_bias_rps;
+		hil_sensor.zgyro += ConfigManager::fault_injection_gyro_bias_rps;
+	}
+
 	uint32_t fields_updated = 0;
 	fields_updated |= (1 << 0);  // HIL_SENSOR_UPDATED_XACC
 	fields_updated |= (1 << 1);  // HIL_SENSOR_UPDATED_YACC
@@ -561,6 +571,20 @@ void MAVLinkManager::sendHILSensor(uint8_t sensor_id = 0) {
 	uint8_t buffer[MAVLINK_MAX_PACKET_LEN];
 	int len = mavlink_msg_to_send_buffer(buffer, &msg);
 	ConnectionManager::sendData(buffer, len);
+
+	if (ConfigManager::flight_data_export_enabled) {
+		static bool wroteHeader = false;
+		std::ofstream out(ConfigManager::flight_data_export_path, std::ios::app);
+		if (out.is_open()) {
+			if (!wroteHeader) {
+				out << "time_usec,msg,xacc,yacc,zacc,xgyro,ygyro,zgyro,abs_pressure,temperature\n";
+				wroteHeader = true;
+			}
+			out << hil_sensor.time_usec << ",HIL_SENSOR," << hil_sensor.xacc << "," << hil_sensor.yacc << "," << hil_sensor.zacc
+				<< "," << hil_sensor.xgyro << "," << hil_sensor.ygyro << "," << hil_sensor.zgyro
+				<< "," << hil_sensor.abs_pressure << "," << hil_sensor.temperature << "\n";
+		}
+	}
 
 	// Debug first message sent confirmation
 	if (sensorCount == 1 && ConfigManager::debug_log_sensor_timing) {
@@ -663,6 +687,14 @@ void MAVLinkManager::sendHILGPS() {
 	uint8_t buffer[MAVLINK_MAX_PACKET_LEN];
 	int len = mavlink_msg_to_send_buffer(buffer, &msg);
 	ConnectionManager::sendData(buffer, len);
+
+	if (ConfigManager::flight_data_export_enabled) {
+		std::ofstream out(ConfigManager::flight_data_export_path, std::ios::app);
+		if (out.is_open()) {
+			out << hil_gps.time_usec << ",HIL_GPS," << hil_gps.lat << "," << hil_gps.lon << "," << hil_gps.alt
+				<< "," << hil_gps.vn << "," << hil_gps.ve << "," << hil_gps.vd << "," << hil_gps.vel << ",0\n";
+		}
+	}
 }
 
 
